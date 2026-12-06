@@ -139,6 +139,7 @@ button{cursor:pointer}
 .qrcard{break-inside:avoid}
 @media print{body *{visibility:hidden!important}.qrcard,.qrcard *{visibility:visible!important}.qrcard{position:fixed;left:0;right:0;top:20px;margin:0 auto;box-shadow:none}}
 .dlg{position:absolute;inset:0;z-index:30;display:grid;place-items:center;padding:24px;background:rgba(10,20,50,.5)}
+.top h1 .tid{font:600 .62em var(--display);opacity:.7;margin-left:10px;letter-spacing:.3px}
 .logobtn{border:0;background:none;padding:0;display:inline-flex;cursor:pointer}
 .mbtn{display:block;width:100%;cursor:pointer;font:inherit;font-weight:600;color:var(--ink);text-align:center}
 .mpbox{width:100%;max-width:380px;background:var(--card);border-radius:22px;box-shadow:var(--neo);padding:12px;display:grid;gap:12px}
@@ -495,6 +496,7 @@ var DAYMS=24*3600*1000;             /* a punch-in left open for 24 h is treated 
 
 var I={
  camera:'<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/>',
+ menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>',
  qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v2M14 20h3M20 18v3"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.3"/><path d="M12 17.2v.1"/>',
@@ -889,7 +891,7 @@ function historyHTML(e){
     '<table class="xl"><colgroup>'+cg+'</colgroup>'+
     '<thead><tr><th>Date</th><th>Punch In</th><th>Punch Out</th><th>OT</th>'+(ed?'<th></th>':'')+'</tr></thead><tbody>'+body+'</tbody></table>':
     '<div class="empty">No attendance recorded for this month.</div>';
-  return '<section class="hist" aria-label="Attendance History"><div class="cap">'+esc(e.name)+'<small>'+e.id+'</small></div><div class="hscroll">'+table+'</div></section>';
+  return '<section class="hist" aria-label="Attendance History">'+(S.role==='admin'?'':'<div class="cap">'+esc(e.name)+'<small>'+e.id+'</small></div>')+'<div class="hscroll">'+table+'</div></section>';
 }
 
 /* ---------- salary slip ---------- */
@@ -1405,7 +1407,7 @@ var VIEWS={};
 /* ---------- cloud (Firebase) ---------- */
 var CL={m:null,db:null,au:null,uid:null,cid:null,ok:false,unE:null,unC:null,unP:{},unS:{}};
 function randId(){var a=new Uint8Array(15),o='';window.crypto.getRandomValues(a);for(var i=0;i<a.length;i++)o+=('0'+a[i].toString(16)).slice(-2);return o;}
-var APPV='v25';
+var APPV='v26';
 function verLine(){return '<div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 2px">App version '+APPV+'</div>';}
 function cloudErr(err){console.error(err);var c=err&&err.code;toast(c==='permission-denied'?'Save refused by the server (permission). Tell the developer.':'Could not sync. Check internet.');}
 function cdoc(path){return CL.m.doc(CL.db,path);}
@@ -1889,7 +1891,7 @@ VIEWS.setup=function(){
 };
 function adminBand(){
   return '<header class="band"><div class="hdr gut"><div class="mid">'+logoHTML()+'<div class="nm"><b>'+esc(S.company)+'</b><small>'+esc(S.gmail)+'</small></div></div>'+
-   '<button class="iconbtn chip" data-act="aprof" aria-label="Profile">'+ic('user')+'</button></div></header>';
+   '<button class="iconbtn chip" data-act="aprof" aria-label="Menu">'+ic('menu')+'</button></div></header>';
 }
 VIEWS.admin=function(){
   var ANAV=[['home','Home','home'],['reports','Reports','report'],['update','Update Employee','edit'],['qr','Share QR','qr']];
@@ -2035,7 +2037,7 @@ VIEWS.admin=function(){
   }else if(S.tab==='reports'){
     if(!sub)main=searchList('Reports',selectsHTML('all'));
     else if(S.slipOn)main=slipScreen(byId(sub.id),true);
-    else main=subTop(esc(byId(sub.id).name),'back')+reportScreen(byId(sub.id));
+    else main=subTop(esc(byId(sub.id).name)+'<span class="tid">'+esc(byId(sub.id).id)+'</span>','back')+reportScreen(byId(sub.id));
   }else if(S.tab==='update'){
     if(!sub)main=searchList('Update Employee');
     else{
