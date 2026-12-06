@@ -298,6 +298,25 @@ select.inp,.sel{appearance:none;-webkit-appearance:none;text-align-last:center;p
 .scrollbody{flex:1;min-height:0;overflow:auto;padding-block:14px 18px}
 
 /* report: fixed top half, scrolling bottom half */
+.sum{gap:8px 0;margin-top:2px}
+.c2,.c3{gap:6px}
+.tile{padding:0 0 5px;border-radius:16px}
+.tile .lbl{margin:4px 4px 0;padding:3px 1px;font-size:clamp(8px,2.45vw,11px)}
+.tile .num{margin-top:3px;font-size:clamp(15px,4.4vw,19px)}
+.c2 .tile .num{font-size:clamp(17px,5vw,21px)}
+.total{padding:7px 14px 7px;border-radius:18px}
+.total .lbl{font-size:clamp(14px,4.2vw,17px)}
+.total b{font-size:clamp(24px,7.6vw,32px);margin-top:0}
+.sum.home .total{padding:7px 14px 7px}.sum.home .total .lbl{font-size:clamp(14px,4.2vw,17px)}.sum.home .total b{font-size:clamp(24px,7.6vw,32px)}
+.rep{gap:7px;padding-block:8px}
+.rbar{gap:8px}.rbar .inp{height:38px}
+.rbar.ex .iconbtn{width:38px;height:38px}
+/* Profile rows: icons in one column, names in one column, arrow at the right */
+.prow{justify-content:flex-start;text-align:left;gap:14px;padding:12px 16px}
+.prow .ic{flex:none}
+.prow>b{min-width:0}
+.prow[data-act]:not([data-act="logout"]):not([data-act="lang-set"])::after{content:'';flex:none;margin-left:auto;width:20px;height:20px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+.prow[data-act="lang-set"] .v{margin-left:auto}
 .rep{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding-block:12px;overflow:auto}
 .rbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}.rbar.ex{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) 40px;gap:8px}.rbar.ex .iconbtn{width:40px;height:40px}
 .rbar .inp{height:42px;font-weight:600}
@@ -1407,7 +1426,7 @@ var VIEWS={};
 /* ---------- cloud (Firebase) ---------- */
 var CL={m:null,db:null,au:null,uid:null,cid:null,ok:false,unE:null,unC:null,unP:{},unS:{}};
 function randId(){var a=new Uint8Array(15),o='';window.crypto.getRandomValues(a);for(var i=0;i<a.length;i++)o+=('0'+a[i].toString(16)).slice(-2);return o;}
-var APPV='v26';
+var APPV='v27';
 function verLine(){return '<div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 2px">App version '+APPV+'</div>';}
 function cloudErr(err){console.error(err);var c=err&&err.code;toast(c==='permission-denied'?'Save refused by the server (permission). Tell the developer.':'Could not sync. Check internet.');}
 function cdoc(path){return CL.m.doc(CL.db,path);}
