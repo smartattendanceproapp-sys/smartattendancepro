@@ -426,6 +426,25 @@ a.prow{color:inherit;text-decoration:none}
 .prow,.tile,.li,.nav button,.tabbar button{transition:transform .12s}
 .prow:active,.li:active{transform:scale(.985)}
 @media (prefers-reduced-motion:reduce){.btn,.prow,.li{transition:none}}
+/* ---------- v29 login-style glass theme ---------- */
+html,body{background:#010A46!important}
+.shell{background:radial-gradient(75% 22% at 0% 0%,rgba(232,51,107,.32),transparent 70%),radial-gradient(90% 26% at 50% 100%,rgba(255,106,40,.30),transparent 72%),radial-gradient(60% 30% at 100% 45%,rgba(90,40,200,.30),transparent 70%),linear-gradient(180deg,#010A46 0%,#030840 55%,#12011E 100%)!important}
+.band{background:linear-gradient(135deg,#1D2CA8 0%,#5A1A9F 55%,#E8336B 120%)!important;box-shadow:0 12px 30px rgba(232,51,107,.35),inset 0 -1px 0 rgba(255,255,255,.18);position:relative;overflow:hidden}
+.band::after{content:'';position:absolute;right:-50px;top:-70px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,90,.45),transparent 68%);pointer-events:none}
+.card,.hbox,.tile,.prow,.li,.nav button,.rbar .inp,.rbar .selw{background:linear-gradient(160deg,rgba(125,80,230,.34),rgba(35,24,120,.62) 62%,rgba(22,12,85,.78))!important;border:1.2px solid rgba(255,140,95,.38)!important;box-shadow:0 0 0 1px rgba(255,80,150,.12),0 8px 22px rgba(0,0,25,.55),inset 0 1px 0 rgba(255,255,255,.14)!important}
+.tile .lbl{background:linear-gradient(90deg,rgba(255,138,0,.30),rgba(255,45,111,.30))!important;color:#FFE9DA!important;border-radius:10px!important}
+.tile .num{color:#fff;text-shadow:0 2px 10px rgba(255,120,80,.35)}
+.total{background:linear-gradient(160deg,rgba(125,80,230,.45),rgba(35,24,120,.75))!important;border:1.5px solid rgba(255,140,95,.75)!important;box-shadow:0 0 30px rgba(255,100,70,.38),0 0 0 1px rgba(255,80,150,.25),inset 0 1px 0 rgba(255,255,255,.2)!important}
+.total .lbl{color:#FFB070!important}.total b{color:#fff!important;text-shadow:0 3px 16px rgba(255,120,80,.55)}
+.xl thead th{background:linear-gradient(90deg,#1D2CA8,#5A1A9F)!important;color:#fff!important}
+.xl tbody td{background:rgba(20,16,100,.35)}.xl tbody tr:nth-child(even) td:not(.hd):not(.lv){background:rgba(60,40,150,.38)}
+.xl td,.xl th{border-color:rgba(130,120,255,.25)!important}
+.xl td.hd{background:linear-gradient(90deg,rgba(255,138,0,.35),rgba(255,45,111,.35))!important;color:#FFD9B8!important}
+.nav button[aria-current="page"]{background:linear-gradient(135deg,#FF8A00,#FF2D6F 75%,#E8007A)!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important;box-shadow:0 8px 22px rgba(255,60,110,.55),inset 0 1px 0 rgba(255,255,255,.4)!important}
+.nav button[aria-current="page"] *{color:#fff!important}
+.prow .ic{background:linear-gradient(135deg,rgba(255,138,0,.28),rgba(255,45,111,.28));padding:7px;border-radius:50%;width:36px!important;height:36px!important;box-sizing:border-box;color:#FFB070!important}
+.prow.out .ic{background:rgba(255,100,100,.2)}
+.rbar.ex .iconbtn,.btn{box-shadow:0 8px 24px rgba(255,60,110,.5),inset 0 1px 0 rgba(255,255,255,.4)}
 </style>
 
 <div id="splash"></div>
