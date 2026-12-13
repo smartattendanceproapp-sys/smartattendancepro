@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preload" as="image" href="login-top.jpg" fetchpriority="high">
 <title>Smart Attendance Pro</title>
 <meta name="description" content="Smart Attendance Pro: QR attendance, accurate salary and simple PDF reports for your employees.">
 <meta name="theme-color" content="#010A46">
@@ -564,6 +565,43 @@ html,body{background:var(--htmlbg)!important}
 .pokc.out .pokt{color:#FFD2A6}
 .pok b{font:800 22px var(--display);margin-top:10px}.pokt{font:800 30px var(--display);color:#9CFFD0}.pok small{opacity:.85;font-size:14px}
 @keyframes pokin{from{opacity:0}to{opacity:1}}@keyframes pokpop{from{transform:scale(.4)}to{transform:scale(1)}}
+
+/* ---- v33: desktop / laptop layout (phones are unchanged) ---- */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (min-width:900px){
+ html,body{background:var(--htmlbg)}
+ .shell{max-width:1280px;border-inline:0;box-shadow:0 0 0 1px var(--gbd,rgba(255,255,255,.08)),0 0 80px rgba(0,0,0,.18)}
+ .shell:has(>.nav){display:grid;grid-template-columns:230px minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .shell:has(>.nav)>.scr{grid-column:2;grid-row:1;min-width:0}
+ .shell:has(>.nav)>.nav{grid-column:1;grid-row:1;display:flex;flex-direction:column;border-right:1px solid var(--gbd,rgba(128,128,160,.25));padding:22px 12px;background:rgba(0,0,10,.06)}
+ .shell:has(>.nav)>.nav:before{content:"Smart Attendance Pro";display:block;font:800 15px var(--display);letter-spacing:.3px;padding:2px 10px 18px;color:var(--ink)}
+ .shell:has(>.nav) .navin{display:flex;flex-direction:column;gap:8px;padding:0}
+ .shell:has(>.nav) .nav button{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;padding:13px 16px;font-size:14px;text-align:left;min-height:48px;cursor:pointer;position:relative}
+ .shell:has(>.nav) .nav button .nw,.shell:has(>.nav) .nav button i.nw{position:static;margin-left:auto;order:3}
+ .nav button:hover{filter:brightness(1.06);transform:translateX(2px)}
+ .nav button{transition:transform .12s,filter .12s}
+ /* content area: comfortable width, centred */
+ .scr>.body,.scr>.top,.scr>.hwrap,.scr>.rbar,.scr>.searchbar,.scr>.field,.scr>.kpis{width:100%;max-width:980px;margin-inline:auto;box-sizing:border-box}
+ .gut{padding-left:28px;padding-right:28px}
+ .body{padding-block:14px 28px}
+ .top h1{font-size:22px}
+ .hwrap{padding-block:18px 6px}
+ .c2{grid-template-columns:repeat(2,1fr);gap:12px}
+ .c3{grid-template-columns:repeat(3,1fr);gap:12px}
+ .list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .li,.btn,.prow,button{cursor:pointer}
+ .li:hover,.prow:hover{filter:brightness(1.04)}
+ .body.narrow table{font-size:14px}
+ .jcard{max-width:none}
+ #jlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}#jlist>*:not(.jcard){grid-column:1/-1}
+ .dlg{position:fixed;z-index:60}
+ /* start / login screen on a big display: a centred card instead of a stretched poster */
+ .scr.lp{max-width:520px;margin:0 auto;width:100%;border-radius:0}
+ .lp .lban img{max-height:none}
+ .shell:has(>.scr.lp){background:transparent!important;box-shadow:none}
+ html:has(.scr.lp),body:has(.scr.lp){background:linear-gradient(180deg,#010A46 0%,#020836 55%,#12011E 100%)!important}
+}
+@media (min-width:1500px){.shell{max-width:1440px}.scr>.body,.scr>.top,.scr>.hwrap,.scr>.rbar,.scr>.searchbar{max-width:1080px}.shell:has(>.nav){grid-template-columns:260px minmax(0,1fr)}}
 </style>
 
 <div id="splash"></div>
@@ -1596,7 +1634,7 @@ var VIEWS={};
 /* ---------- cloud (Firebase) ---------- */
 var CL={m:null,db:null,au:null,uid:null,cid:null,ok:false,unE:null,unC:null,unP:{},unS:{}};
 function randId(){var a=new Uint8Array(15),o='';window.crypto.getRandomValues(a);for(var i=0;i<a.length;i++)o+=('0'+a[i].toString(16)).slice(-2);return o;}
-var APPV='v33';
+var APPV='v34';
 function verLine(){return '<div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 2px">App version '+APPV+'</div>';}
 function cloudErr(err){console.error(err);var c=err&&err.code;toast(c==='permission-denied'?'Save refused by the server (permission). Tell the developer.':'Could not sync. Check internet.');}
 function cdoc(path){return CL.m.doc(CL.db,path);}
