@@ -559,6 +559,9 @@ html,body{background:var(--htmlbg)!important}
 .pok{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(2,8,40,.74);backdrop-filter:blur(4px);animation:pokin .18s ease-out}
 .pokc{display:grid;justify-items:center;gap:6px;padding:30px 36px;border-radius:28px;background:linear-gradient(160deg,#0f6b46,#08382a);border:2px solid #3CE39A;box-shadow:0 0 44px rgba(60,227,154,.55);color:#fff;text-align:center;min-width:250px}
 .pokck{width:104px;height:104px;border-radius:50%;background:linear-gradient(135deg,#2fd48f,#12a56b);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(60,227,154,.2);animation:pokpop .35s cubic-bezier(.2,1.4,.4,1)}
+.pokc.out{background:linear-gradient(160deg,#a8480f,#4a1d08);border-color:#FF9A4D;box-shadow:0 0 44px rgba(255,138,61,.55)}
+.pokc.out .pokck{background:linear-gradient(135deg,#ffa24d,#ec6a14);box-shadow:0 0 0 10px rgba(255,138,61,.22)}
+.pokc.out .pokt{color:#FFD2A6}
 .pok b{font:800 22px var(--display);margin-top:10px}.pokt{font:800 30px var(--display);color:#9CFFD0}.pok small{opacity:.85;font-size:14px}
 @keyframes pokin{from{opacity:0}to{opacity:1}}@keyframes pokpop{from{transform:scale(.4)}to{transform:scale(1)}}
 </style>
@@ -1591,7 +1594,7 @@ var VIEWS={};
 /* ---------- cloud (Firebase) ---------- */
 var CL={m:null,db:null,au:null,uid:null,cid:null,ok:false,unE:null,unC:null,unP:{},unS:{}};
 function randId(){var a=new Uint8Array(15),o='';window.crypto.getRandomValues(a);for(var i=0;i<a.length;i++)o+=('0'+a[i].toString(16)).slice(-2);return o;}
-var APPV='v31';
+var APPV='v32';
 function verLine(){return '<div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 2px">App version '+APPV+'</div>';}
 function cloudErr(err){console.error(err);var c=err&&err.code;toast(c==='permission-denied'?'Save refused by the server (permission). Tell the developer.':'Could not sync. Check internet.');}
 function cdoc(path){return CL.m.doc(CL.db,path);}
@@ -2432,7 +2435,7 @@ function themeScreen(back){
    THEMES.map(function(t){return '<button class="prow throw" data-act="th-set" data-v="'+t[0]+'"><span class="thsw" style="background:'+t[3]+'"></span><span class="thtx"><b>'+t[1]+'</b><small>'+t[2]+'</small></span><span class="thtick'+(c===t[0]?' on':'')+'">'+(c===t[0]?'&#10003;':'')+'</span></button>';}).join('')+'</div>';
 }
 function pokHTML(){
-  var p=S.pok;return '<div class="pok" role="status" data-act="pok-close"><div class="pokc"><div class="pokck"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b>Punch '+(p.mode==='in'?'In':'Out')+' Verified</b><span class="pokt">'+clockMs(p.t)+'</span><small>'+esc(p.name)+'</small></div></div>';
+  var p=S.pok;return '<div class="pok" role="status" data-act="pok-close"><div class="pokc'+(p.mode==='in'?'':' out')+'"><div class="pokck"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><b>Punch '+(p.mode==='in'?'In':'Out')+' Verified</b><span class="pokt">'+clockMs(p.t)+'</span><small>'+esc(p.name)+'</small></div></div>';
 }
 function camHTML(){
   var m=S.cam.mode==='in'?'In':'Out';
