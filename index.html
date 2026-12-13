@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Sora:wght@600;700&display=swap" media="print" onload="this.media='all'">
-<script>try{var __t=localStorage.getItem("sap-theme");if(__t)document.documentElement.setAttribute("data-theme",__t);}catch(e){}</script>
+<script>var __t="light";try{__t=localStorage.getItem("sap-theme")||"light";}catch(e){}document.documentElement.setAttribute("data-theme",__t);</script>
 <script src="firebase-config.js"></script>
 <script>
 window.FBP=window.FBP_MOCK||Promise.all([
@@ -967,6 +967,8 @@ function onLeaveToday(e){
 }
 function ratesFor(e,y,m){var c=(y*12+m)-(TY*12+TM);if(c<0)return e.prev||e.cur;if(c>0)return e.next||e.cur;return e.cur;}
 function gapped(e,key){return (e.gaps||[]).some(function(g){return key>=dkeyD(new Date(g.a))&&key<dkeyD(new Date(g.b));});}
+/* overtime is counted in half-hour steps, per day: 0-14 min = 0, 15-44 min = 30 min, 45-74 min = 1 h ... */
+function rot30(min){return Math.round((min||0)/30)*30;}
 function monthData(e,y,m){
   var ref=e.delAt?new Date(e.delAt):NOW,rY=ref.getFullYear(),rM=ref.getMonth(),rD=ref.getDate();
   var c=(y*12+m)-(rY*12+rM),out={rows:[],working:0,leave:0,otMin:0,full:false};
@@ -985,8 +987,8 @@ function monthData(e,y,m){
     var isSun=new Date(y,m,d).getDay()===0,isToday=c===0&&d===rD,u=by[key],row=null;
     var paidSun=isSun&&!!e.sunPaid&&worked(dayBefore(y,m,d));
     if(u){
-      row={d:d,key:key,fd:u.fd,hf:u.hf,inMs:u.inMs,outMs:u.outMs,w:u.w,open:u.open,ot:u.ot,ss:u.ss,split:u.split,late:u.late||0,stale:!!u.stale};
-      if(isSun){row.sun=true;row.paidSun=paidSun;if(sunOT){row.sunOT=true;row.ot=u.stale?0:u.w;}}   /* Sunday work as OT: every hour is OT */
+      row={d:d,key:key,fd:u.fd,hf:u.hf,inMs:u.inMs,outMs:u.outMs,w:u.w,open:u.open,ot:rot30(u.ot),ss:u.ss,split:u.split,late:u.late||0,stale:!!u.stale};
+      if(isSun){row.sun=true;row.paidSun=paidSun;if(sunOT){row.sunOT=true;row.ot=u.stale?0:rot30(u.w);}}   /* Sunday work as OT: every hour is OT */
       otTotal+=row.ot;
     }
     else if(isSun){if(paidSun)row={d:d,holiday:true};else if(e.sunPaid&&!isToday)row={d:d,leave:true};}   /* a Sunday inside a stretch of absence is listed as leave and not paid */
@@ -1594,7 +1596,7 @@ var VIEWS={};
 /* ---------- cloud (Firebase) ---------- */
 var CL={m:null,db:null,au:null,uid:null,cid:null,ok:false,unE:null,unC:null,unP:{},unS:{}};
 function randId(){var a=new Uint8Array(15),o='';window.crypto.getRandomValues(a);for(var i=0;i<a.length;i++)o+=('0'+a[i].toString(16)).slice(-2);return o;}
-var APPV='v32';
+var APPV='v33';
 function verLine(){return '<div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 2px">App version '+APPV+'</div>';}
 function cloudErr(err){console.error(err);var c=err&&err.code;toast(c==='permission-denied'?'Save refused by the server (permission). Tell the developer.':'Could not sync. Check internet.');}
 function cdoc(path){return CL.m.doc(CL.db,path);}
@@ -2424,7 +2426,7 @@ function jbSave(){
 }
 /* ---- themes ---- */
 var THEMES=[['midnight','Midnight Glow','Navy · Orange · Pink','linear-gradient(135deg,#010A46,#5A1A9F,#E8336B)'],['light','Clean Light','White · Blue · Pink','linear-gradient(135deg,#F3F5FB,#FFFFFF,#F0386B)'],['emerald','Emerald Gold','Green · Gold','linear-gradient(135deg,#03150F,#0E6B5B,#F5C04A)'],['royal','Royal Purple','Purple · Rose','linear-gradient(135deg,#12041F,#7A1FA2,#FF5E8A)']];
-function curTheme(){var t='midnight';try{t=localStorage.getItem('sap-theme')||'midnight';}catch(er){}return THEMES.some(function(x){return x[0]===t;})?t:'midnight';}
+function curTheme(){var t='light';try{t=localStorage.getItem('sap-theme')||'light';}catch(er){}return THEMES.some(function(x){return x[0]===t;})?t:'light';}
 function applyTheme(t){
   document.documentElement.setAttribute('data-theme',t);
   var mc={midnight:'#010A46',light:'#F3F5FB',emerald:'#03150F',royal:'#12041F'}[t]||'#010A46',m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',mc);
