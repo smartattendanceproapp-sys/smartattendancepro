@@ -1714,7 +1714,7 @@ var VIEWS={};
 /* ---------- cloud (Firebase) ---------- */
 var CL={m:null,db:null,au:null,uid:null,cid:null,ok:false,unE:null,unC:null,unP:{},unS:{}};
 function randId(){var a=new Uint8Array(15),o='';window.crypto.getRandomValues(a);for(var i=0;i<a.length;i++)o+=('0'+a[i].toString(16)).slice(-2);return o;}
-var APPV='v43';
+var APPV='v44';
 function verLine(){return '<div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 2px">App version '+APPV+'</div>';}
 function cloudErr(err){console.error(err);var c=err&&err.code;toast(c==='permission-denied'?'Save refused by the server (permission). Tell the developer.':'Could not sync. Check internet.');}
 function cdoc(path){return CL.m.doc(CL.db,path);}
@@ -2068,7 +2068,19 @@ function showLock(){
   });
   draw();document.body.appendChild(lockEl);fp();
 }
+/* the app can stay open for days: when the date changes (midnight, or the phone wakes up) today, the month and every Sunday / holiday / leave count are refreshed at once */
+function refreshDay(){
+  var n=new Date();
+  if(n.getFullYear()===TY&&n.getMonth()===TM&&n.getDate()===TD)return;
+  var oy=TY,om=TM;
+  NOW=n;TY=n.getFullYear();TM=n.getMonth();TD=n.getDate();TODAY=dkey(TY,TM,TD);
+  if(S.rm===om&&S.ry===oy){S.rm=TM;S.ry=TY;}
+  try{render();}catch(err){}
+}
+setInterval(refreshDay,20000);
+window.addEventListener('focus',refreshDay);
 document.addEventListener('visibilitychange',function(){
+  if(!document.hidden)refreshDay();
   if(document.hidden){lockHid=Date.now();return;}
   if(lockHid&&Date.now()-lockHid>60000&&lockOn())showLock();
 });
