@@ -1180,9 +1180,19 @@ function monthPickHTML(){
   }).join('');
   return '<div class="dlg" style="padding:14px" role="dialog" aria-label="Select Month" data-act="mo-close"><div class="mpbox"><div class="mpt">Select Month</div><div class="mpg">'+cells+'</div></div></div>';
 }
+/* Years in the Year box: from the year the company's records start up to this year, and the next year too from December. Old years are never removed. */
+function yearList(){
+  var lo=TY,hi=TY+(TM===11?1:0);
+  (S.emps||[]).concat(S.deleted||[]).forEach(function(e){
+    if(e.createdAt){var y=new Date(e.createdAt).getFullYear();if(y>2000&&y<lo)lo=y;}
+    (e.log||[]).forEach(function(l){if(l.i){var y=new Date(l.i).getFullYear();if(y>2000&&y<lo)lo=y;}});
+  });
+  if(S.ry<lo)lo=S.ry;if(S.ry>hi)hi=S.ry;
+  var a=[];for(var y=lo;y<=hi;y++)a.push(y);return a;
+}
 function selectsHTML(ex){
   var mo=MONTHS.map(function(n,i){return '<option value="'+i+'"'+(i===S.rm?' selected':'')+'>'+n+'</option>';}).join('');
-  var yo=[TY-1,TY].map(function(y){return '<option value="'+y+'"'+(y===S.ry?' selected':'')+'>'+y+'</option>';}).join('');
+  var yo=yearList().map(function(y){return '<option value="'+y+'"'+(y===S.ry?' selected':'')+'>'+y+'</option>';}).join('');
   return '<div class="rbar gut'+(ex?' ex':'')+'"><span class="selw">'+ic('calendar',16)+'<button type="button" id="rm" class="inp sel mbtn" data-act="mo-open" aria-label="Month">'+MONTHS[S.rm]+'</button></span><span class="selw">'+ic('calendar',16)+'<select id="ry" class="inp sel" aria-label="Year">'+yo+'</select></span>'+
    (ex?'<button class="iconbtn" data-act="'+ex+'-pdf" aria-label="Download PDF">'+ic('download',20)+'</button>':'')+'</div>';
 }
@@ -1723,7 +1733,7 @@ var VIEWS={};
 /* ---------- cloud (Firebase) ---------- */
 var CL={m:null,db:null,au:null,uid:null,cid:null,ok:false,unE:null,unC:null,unP:{},unS:{}};
 function randId(){var a=new Uint8Array(15),o='';window.crypto.getRandomValues(a);for(var i=0;i<a.length;i++)o+=('0'+a[i].toString(16)).slice(-2);return o;}
-var APPV='v49';
+var APPV='v50';
 function verLine(){return '<div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 2px">App version '+APPV+'</div>';}
 function cloudErr(err){console.error(err);var c=err&&err.code;toast(c==='permission-denied'?'Save refused by the server (permission). Tell the developer.':'Could not sync. Check internet.');}
 function cdoc(path){return CL.m.doc(CL.db,path);}
