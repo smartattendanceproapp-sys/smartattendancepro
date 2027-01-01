@@ -524,6 +524,8 @@ html,body{background:var(--htmlbg)!important}
 /* vacancies */
 .jsrch{display:block;margin-bottom:10px;flex:none}
 .jchips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none;flex:none;min-height:56px}
+.jchw{display:flex;align-items:center;gap:8px;padding:4px 2px 10px;min-height:56px;flex:none}.jchw>.jchip{flex:none}
+.jchs{display:flex;gap:8px;overflow-x:auto;flex:1;min-width:0;padding:4px 14px 4px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x;-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}.jchs::-webkit-scrollbar{display:none}
 .jgps,.jcap{flex:none}.jchips::-webkit-scrollbar{display:none}
 .jchip{flex:none;padding:9px 15px;border-radius:99px;font:700 13px var(--body);color:var(--ink);background:var(--gcard);border:1.2px solid var(--gbd)}
 .jchip.on,.jpill{background:var(--hot);color:var(--hot-ink);border-color:transparent;box-shadow:var(--hot-sh)}
@@ -535,10 +537,12 @@ html,body{background:var(--htmlbg)!important}
 .jdist{flex:none;font-weight:800;font-size:12px;background:rgba(255,255,255,.25);padding:4px 10px;border-radius:99px}
 .jbd{padding:6px 14px 14px}
 .jrole{padding:10px 0;border-top:1px solid var(--td-bd)}.jrole:first-child{border-top:0}
-.jrh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.jrh{display:flex;align-items:center;justify-content:flex-start;gap:6px;flex-wrap:wrap}.jrh .jpill{margin-right:13px}
 .jpill{padding:6px 15px;border-radius:99px;font:800 13.5px var(--body)}
 .jvac{font-size:12.5px;color:var(--muted);font-weight:700}
-.jrp{display:flex;gap:8px;margin-top:8px}.jrp>div{flex:1;text-align:center;padding:8px;border-radius:14px;background:var(--td-bg)}
+.jhr{margin-left:auto}
+.jvacc{padding:5px 10px;border-radius:99px;font:800 12.5px var(--body);white-space:nowrap;color:var(--accent);background:var(--accent-soft);border:1.8px solid var(--accent);box-shadow:0 0 12px var(--accent-soft),0 4px 14px var(--accent-soft);box-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent),0 5px 16px color-mix(in srgb,var(--accent) 35%,transparent)}   /* same border and glow style as the role chip, in the theme's own colour */
+.jrp{display:flex;gap:8px;margin-top:12px}.jrp>div{flex:1;text-align:center;padding:8px;border-radius:14px;background:var(--td-bg)}
 .jrp small{display:block;font-size:11px;color:var(--muted);font-weight:600}.jrp b{font-size:15px;color:var(--ink)}
 .jnote{margin-top:6px;font-size:12.5px;color:var(--muted)}
 .jmeta{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);margin-top:2px;flex-wrap:wrap}
@@ -746,6 +750,7 @@ var HI_RE=[
 HI_RE.push(
  [/^(\d+) vacanc(?:y|ies) · (\d+) hours?$/,function(a,n,x){return n+' वैकेंसी · '+x+' घंटे';}],
  [/^(\d+) vacanc(?:y|ies)$/,function(a,n){return n+' वैकेंसी';}],
+ [/^(\d+) hours?$/,function(a,n){return n+' घंटे';}],
  [/^(\d+) compan(?:y|ies) · nearest first$/,function(a,n){return n+' कंपनी · सबसे पास पहले';}],
  [/^(\d+) compan(?:y|ies)$/,function(a,n){return n+' कंपनी';}],
  [/^([\d.]+) km$/,function(a,n){return n+' किमी';}]
@@ -1733,7 +1738,7 @@ var VIEWS={};
 /* ---------- cloud (Firebase) ---------- */
 var CL={m:null,db:null,au:null,uid:null,cid:null,ok:false,unE:null,unC:null,unP:{},unS:{}};
 function randId(){var a=new Uint8Array(15),o='';window.crypto.getRandomValues(a);for(var i=0;i<a.length;i++)o+=('0'+a[i].toString(16)).slice(-2);return o;}
-var APPV='v50';
+var APPV='v51';
 function verLine(){return '<div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 2px">App version '+APPV+'</div>';}
 function cloudErr(err){console.error(err);var c=err&&err.code;toast(c==='permission-denied'?'Save refused by the server (permission). Tell the developer.':'Could not sync. Check internet.');}
 function cdoc(path){return CL.m.doc(CL.db,path);}
@@ -2099,7 +2104,7 @@ function refreshDay(){
 var liveSig=null;
 /* every 20 s: new day check, and the Active / On Leave tiles change at the exact minute (for example 1 hour after the shift start) without reopening the app */
 function liveTick(){
-  refreshDay();
+  refreshDay();warmLoc();
   if(S.role==='admin'&&S.screen==='admin'&&S.emps&&S.emps.length){
     var sig=S.emps.filter(isActive).length+'|'+S.emps.filter(onLeaveToday).length;
     if(sig!==liveSig){liveSig=sig;softRender();}
@@ -2530,10 +2535,10 @@ function jGroups(){
   out.sort(function(a,b){if(a.d!==null&&b.d!==null)return a.d-b.d;if(a.d!==null)return -1;if(b.d!==null)return 1;return b.at-a.at;});
   return out;
 }
-function jCats(){var seenC={},a=[];(S.jobs||[]).forEach(function(j){var k=String(j.cat).toLowerCase();if(!seenC[k]){seenC[k]=1;a.push(jTitle(j.cat));}});return a.sort();}
+function jCats(){var seenC={},a=[],ex=[];JCATS.forEach(function(c){seenC[c.toLowerCase()]=1;a.push(c);});(S.jobs||[]).forEach(function(j){var k=String(j.cat).toLowerCase().trim();if(k&&!seenC[k]){seenC[k]=1;ex.push(jTitle(j.cat));}});return a.concat(ex.sort());}   /* the usual categories always show; a category a company types new is added automatically */
 function jMap(g){return g.lat!==null?'https://www.google.com/maps/search/?api=1&query='+g.lat+','+g.lng:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g.co+' '+(g.ar||''));}
 function jRole(r){
-  return '<div class="jrole"><div class="jrh"><span class="jpill">'+esc(jTitle(r.cat))+'</span><span class="jvac">'+r.n+' vacanc'+(r.n==1?'y':'ies')+' · '+r.hrs+' hours</span></div>'+
+  return '<div class="jrole"><div class="jrh"><span class="jpill">'+esc(jTitle(r.cat))+'</span><span class="jvacc">'+r.n+' vacanc'+(r.n==1?'y':'ies')+'</span><span class="jvacc jhr">'+r.hrs+' hours</span></div>'+
    '<div class="jrp"><div><small>Monthly Salary</small><b>'+fmt(r.sal)+'</b></div><div><small>Overtime</small><b>'+(r.ot?fmt(r.ot)+'/hr':'—')+'</b></div></div>'+(r.note?'<div class="jnote">'+esc(r.note)+'</div>':'')+'</div>';
 }
 function jCard(g){
@@ -2558,7 +2563,7 @@ function jobsScreen(seek){
   return (seek?'':'<div class="top gut"><h1>Find Jobs</h1></div>')+'<div class="body gut" style="padding-top:2px">'+
    '<label class="srch jsrch"><span class="sr">Search job or company</span>'+ic('search',18)+'<input id="jq" class="inp" type="search" placeholder="Search helper, welder, operator…" value="'+esc(S.jq||'')+'" autocomplete="off" enterkeyhint="search"></label>'+
    '<label class="srch jsrch"><span class="sr">Area or city</span>'+ic('pin',18)+'<input id="jl" class="inp" type="search" placeholder="Type an area or city (optional)" value="'+esc(S.jl||'')+'" autocomplete="off" enterkeyhint="search"></label>'+
-   '<div class="jchips"><button class="jchip'+(S.jcat?'':' on')+'" data-act="jcat" data-v="">All</button>'+cats.map(function(c){return '<button class="jchip'+(String(S.jcat).toLowerCase()===c.toLowerCase()?' on':'')+'" data-act="jcat" data-v="'+esc(c)+'">'+esc(c)+'</button>';}).join('')+'</div>'+
+   '<div class="jchw"><button class="jchip'+(S.jcat?'':' on')+'" data-act="jcat" data-v="">All</button><div class="jchs">'+cats.map(function(c){return '<button class="jchip'+(String(S.jcat).toLowerCase()===c.toLowerCase()?' on':'')+'" data-act="jcat" data-v="'+esc(c)+'">'+esc(c)+'</button>';}).join('')+'</div></div>'+
    gps+'<div id="jlist">'+jListHTML()+'</div></div>';
 }
 /* ---- admin: vacancies ---- */
@@ -2638,6 +2643,8 @@ function render(){
   if(S.screen==='emp'&&!me()){S.screen='start';S.role=null;S.meId=null;S.cam=null;}   /* employee was removed: back to the first screen */
   var html='<div class="shell">'+VIEWS[S.screen]()+(S.cam?camHTML():'')+(S.mpOpen?monthPickHTML():'')+(S.pinMode?pinHTML():'')+(S.pok?pokHTML():'')+(S.jlogoSrc?'<div class="dlg" style="padding:16px" role="dialog" aria-label="Company logo" data-act="jlogo-close"><div class="mpbox" style="justify-items:center"><img src="'+S.jlogoSrc+'" alt="Company logo" style="max-width:100%;max-height:62vh;border-radius:14px;background:#fff;object-fit:contain"><button type="button" class="btn sec" data-act="jlogo-close" style="width:100%">Close</button></div></div>':'')+(S.logoView&&S.logo?'<div class="dlg" style="padding:16px" role="dialog" aria-label="Company logo" data-act="logo-close"><div class="mpbox" style="justify-items:center"><img src="'+S.logo+'" alt="Company logo" style="max-width:100%;max-height:62vh;border-radius:14px;background:#fff;object-fit:contain"><button type="button" class="btn sec" data-act="logo-close" style="width:100%">Close</button></div></div>':'')+'</div>';
   root.innerHTML=html;applyLang();
+  var jc1=root.querySelector('.jchs');if(jc1&&S.jsl)jc1.scrollLeft=S.jsl;
+  if(S.screen==='emp')warmLoc();
   stopScan();if(S.screen==='scan')startScan();
   document.documentElement.style.setProperty('--topfill',S.cam?'var(--cam)':(html.indexOf('class="band abn"')>-1?'var(--bnr-top,var(--band))':(html.indexOf('class="band"')>-1?'var(--band)':'var(--frame)')));
   save();
@@ -2672,11 +2679,29 @@ function parseLL(t){
   if(!(a>=-90&&a<=90)||!(b>=-180&&b<=180))return null;
   return [Math.round(a*1e6)/1e6,Math.round(b*1e6)/1e6];
 }
-function getPos(cb){
+function getPos(cb,quick){
   if(!navigator.geolocation){cb(null,'This phone cannot give its location.');return;}
   navigator.geolocation.getCurrentPosition(function(p){cb(p,null);},function(er){
     cb(null,er&&er.code===1?'Location is blocked. Allow Location for this app in the phone settings, then try again.':'Could not get your location. Turn on Location and try again.');
-  },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  },quick?{enableHighAccuracy:false,timeout:4000,maximumAge:60000}:{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+}
+/* The phone's location is only asked for around punch time: 30 minutes before and after each shift start and end (and once when the employee screen opens). It stays in the phone's memory for a minute or two so the punch is instant. It is never saved or sent anywhere, and never tracked. */
+var POSC=null;
+function locWindow(){
+  var c=S.cfg||{},n=new Date(),m=n.getHours()*60+n.getMinutes();
+  return [c.start,c.end,c.start2,c.end2,c.ns,c.ne].some(function(x){
+    if(!x)return false;var q=String(x).split(':'),t=(+q[0])*60+(+q[1]||0),d=Math.abs(m-t);d=Math.min(d,1440-d);return d<=30;
+  });
+}
+function warmLoc(){
+  if(!S.loc||!navigator.geolocation||S.warming||S.cam||S.role!=='emp'||S.screen!=='emp')return;
+  var inW=locWindow();
+  if(POSC&&Date.now()-POSC.t<(inW?55000:240000))return;
+  S.warming=true;
+  navigator.geolocation.getCurrentPosition(function(p){
+    S.warming=false;POSC={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0,t:Date.now()};
+  },function(){S.warming=false;POSC={lat:0,lng:0,acc:0,t:Date.now()-200000,bad:true};},
+  inW?{enableHighAccuracy:true,timeout:20000,maximumAge:0}:{enableHighAccuracy:false,timeout:8000,maximumAge:60000});
 }
 function metres(a,b,c,d){
   var R=6371000,r=Math.PI/180,dl=(c-a)*r,dg=(d-b)*r,x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dg/2)*Math.sin(dg/2);
@@ -2684,14 +2709,22 @@ function metres(a,b,c,d){
 }
 function openCam(){
   if(!S.loc){startCam();return;}
-  if(S.checkingLoc)return;S.checkingLoc=true;toast('Checking your location…');
-  getPos(function(p,err){
-    S.checkingLoc=false;
-    if(err){toast(err);return;}
+  if(S.checkingLoc)return;
+  /* location already known a moment ago: punch at once */
+  if(POSC&&!POSC.bad&&Date.now()-POSC.t<90000&&metres(S.loc.lat,S.loc.lng,POSC.lat,POSC.lng)<=S.loc.r+Math.min(POSC.acc||0,50)){startCam();return;}
+  S.checkingLoc=true;toast('Checking your location…');
+  function judge(p,again){
     var d=metres(S.loc.lat,S.loc.lng,p.coords.latitude,p.coords.longitude),tol=Math.min(p.coords.accuracy||0,50);
-    if(d>S.loc.r+tol){toast('You are about '+Math.round(d)+' m away. You can punch only within '+S.loc.r+' m of the workplace.');return;}
-    startCam();
-  });
+    if(d>S.loc.r+tol){
+      if(again){getPos(function(p2,er2){S.checkingLoc=false;if(er2){toast(er2);return;}judge(p2,false);});return;}   /* quick reading said too far: confirm once with the exact GPS */
+      S.checkingLoc=false;toast('You are about '+Math.round(d)+' m away. You can punch only within '+S.loc.r+' m of the workplace.');return;
+    }
+    S.checkingLoc=false;POSC={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0,t:Date.now()};startCam();
+  }
+  getPos(function(p,err){
+    if(err){S.checkingLoc=false;toast(err);return;}
+    judge(p,true);
+  },true);
 }
 function startCam(){
   var e=me();if(!e.pl){toast('Loading your record… try again in a moment');return;}
@@ -2878,7 +2911,7 @@ root.addEventListener('click',function(ev){
     case 'jb-del':S.jbAsk=id;break;
     case 'jb-del-no':S.jbAsk=null;break;
     case 'jb-del-yes':S.jbAsk=null;CL.m.updateDoc(cdoc('jobs/'+id),{v:true}).catch(cloudErr);msg='Vacancy deleted';break;
-    case 'jcat':S.jcat=b.dataset.v||'';break;
+    case 'jcat':var jc0=root.querySelector('.jchs');S.jsl=jc0?jc0.scrollLeft:0;S.jcat=b.dataset.v||'';break;
     case 'jgps':jGps();break;
     case 'jlogo':(function(){var j=(S.jobs||[]).filter(function(x){return x.cid===id&&x.lg;})[0];S.jlogoSrc=j?j.lg:null;})();break;
     case 'jlogo-close':if(b.classList.contains('dlg')&&ev.target!==b)return;S.jlogoSrc=null;break;
