@@ -669,6 +669,23 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lp .ver::before,.lp .ver::after{background:#DDE2F5}
 .lp .loadt{color:#5A6190}
 @media (min-width:900px){html:has(.scr.lp),body:has(.scr.lp){background:linear-gradient(180deg,#FFF1E8 0%,#F5F6FF 46%,#FFFFFF 100%)!important}}
+
+/* v52: New Year popup (1 January, every year) */
+.nyp{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;color:#fff;overflow:hidden;animation:nyin .4s both}
+.nyp.emp{background:radial-gradient(120% 80% at 50% 0%,#4B2AA8 0%,#241277 45%,#120A45 100%)}
+.nyp.adm{background:radial-gradient(120% 80% at 50% 0%,#1C8A66 0%,#0B4A3A 45%,#04211B 100%)}
+.nyp canvas{position:absolute;inset:0;width:100%;height:100%}
+.nytg{position:absolute;top:max(20px,env(safe-area-inset-top));right:16px;display:flex;border-radius:99px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45);padding:3px;z-index:3}
+.nytg b{padding:7px 15px;border-radius:99px;font:700 13px 'DM Sans',sans-serif;color:rgba(255,255,255,.88);cursor:pointer}
+.nytg b.on{background:#fff;color:#2A1A7A}.nyp.adm .nytg b.on{color:#0B4A3A}
+.nycn{position:relative;z-index:2;text-align:center;padding:0 28px;max-width:430px;width:100%}
+.nyh{font:italic 700 34px 'Lora',Georgia,serif;color:#FFE08A;letter-spacing:.5px;opacity:0;transform:translateY(16px);animation:nyup .8s .5s forwards;text-shadow:0 4px 18px rgba(255,200,80,.5)}
+.nyy{font:800 min(27vw,108px)/1.05 'Montserrat',sans-serif;letter-spacing:-2px;background:linear-gradient(180deg,#FFF0A8 0%,#FFB93D 55%,#FF4F8B 100%);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:scale(.3);animation:nypop .9s 1s cubic-bezier(.2,1.6,.4,1) forwards;filter:drop-shadow(0 8px 22px rgba(255,150,60,.55))}
+.nyd{font:800 22px 'Montserrat',sans-serif;margin-top:10px;opacity:0;animation:nyup .7s 2s forwards;overflow-wrap:anywhere}
+.nym{font:500 16px/1.6 'DM Sans',sans-serif;margin-top:14px;opacity:0;animation:nyup .7s 2.5s forwards;color:rgba(255,255,255,.94)}
+.nyb{display:block;margin:30px auto 0;min-width:220px;padding:15px 26px;border:0;border-radius:99px;background:linear-gradient(90deg,#FF8A1F,#F0148F);color:#fff;font:800 17px 'Montserrat','DM Sans',sans-serif;opacity:0;animation:nyup .6s 3.1s forwards,nypulse 1.3s 3.8s infinite;box-shadow:0 10px 28px rgba(240,20,143,.5);cursor:pointer}
+@keyframes nyin{from{opacity:0}to{opacity:1}}@keyframes nyup{to{opacity:1;transform:none}}@keyframes nypop{60%{opacity:1}to{opacity:1;transform:scale(1)}}@keyframes nypulse{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.nyh,.nyy,.nyd,.nym,.nyb{animation-duration:.01s!important;animation-delay:0s!important}}
 </style>
 
 <div id="splash"></div>
@@ -1738,7 +1755,7 @@ var VIEWS={};
 /* ---------- cloud (Firebase) ---------- */
 var CL={m:null,db:null,au:null,uid:null,cid:null,ok:false,unE:null,unC:null,unP:{},unS:{}};
 function randId(){var a=new Uint8Array(15),o='';window.crypto.getRandomValues(a);for(var i=0;i<a.length;i++)o+=('0'+a[i].toString(16)).slice(-2);return o;}
-var APPV='v51';
+var APPV='v52';
 function verLine(){return '<div style="text-align:center;color:var(--muted);font-size:12px;margin:14px 0 2px">App version '+APPV+'</div>';}
 function cloudErr(err){console.error(err);var c=err&&err.code;toast(c==='permission-denied'?'Save refused by the server (permission). Tell the developer.':'Could not sync. Check internet.');}
 function cdoc(path){return CL.m.doc(CL.db,path);}
@@ -2101,6 +2118,51 @@ function refreshDay(){
   if(S.rm===om&&S.ry===oy){S.rm=TM;S.ry=TY;}
   try{render();}catch(err){}
 }
+
+/* New Year popup: opens on 1 January, the first time each home screen is opened (employee and admin separately), every year. It stays until the button is tapped. */
+var nyRaf=0;
+function nyDue(){
+  if(TM!==0||TD!==1||document.getElementById('nyp'))return null;
+  var k=(S.role==='admin'&&S.screen==='admin')?'adm':(S.role==='emp'&&S.screen==='emp')?'emp':null;
+  if(!k)return null;
+  try{if(localStorage.getItem('sap-ny-'+TY+'-'+k))return null;}catch(err){}
+  return k;
+}
+function nyShow(k){
+  var l=LANG==='hi'?'hi':'en',e=k==='emp'?me():null,nm=k==='emp'?String((e&&e.name)||'').trim().split(/\s+/)[0]:String(S.company||'').trim();
+  var T={
+    en:{h:'Happy New Year',d:k==='emp'?'Welcome '+TY+(nm?', '+nm:'')+'!':(nm?nm+', w':'W')+'elcome '+TY+'!',
+        m:k==='emp'?'New year, new goals. Keep moving forward and keep doing good work. May this year bring you good health, happiness and success.':'May your company grow higher this year, earn good profit and keep every team member happy. Wishing you a healthy, happy and successful life.',
+        b:k==='emp'?"Let's go":"Let's grow"},
+    hi:{h:'नया साल मुबारक',d:k==='emp'?'स्वागत है '+TY+(nm?', '+nm:'')+'!':(nm?nm+', स':'स')+'्वागत है '+TY+'!',
+        m:k==='emp'?'नया साल, नए लक्ष्य। आगे बढ़ते रहिए और अच्छा काम करते रहिए। यह साल आपके लिए अच्छी सेहत, ख़ुशी और सफलता लेकर आए।':'आपकी कंपनी इस साल और आगे बढ़े, अच्छा मुनाफ़ा हो और हर कर्मचारी ख़ुश रहे। आपका जीवन स्वस्थ, सुखी और सफल रहे।',
+        b:k==='emp'?'चलिए शुरू करें':'आगे बढ़ें'}};
+  var d=document.createElement('div');d.id='nyp';d.className='nyp '+k;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  d.innerHTML='<canvas></canvas><div class="nytg"><b data-l="en">English</b><b data-l="hi">&#2361;&#2367;&#2306;&#2342;&#2368;</b></div><div class="nycn"><div class="nyh"></div><div class="nyy">'+TY+'</div><div class="nyd"></div><div class="nym"></div><button class="nyb" type="button"></button></div>';
+  document.body.appendChild(d);
+  function fill(x){l=x;var t=T[x];d.querySelector('.nyh').textContent=t.h;d.querySelector('.nyd').textContent=t.d;d.querySelector('.nym').textContent=t.m;d.querySelector('.nyb').textContent=t.b;
+    [].forEach.call(d.querySelectorAll('.nytg b'),function(b){b.className=b.dataset.l===x?'on':'';});}
+  fill(l);
+  function close(){try{localStorage.setItem('sap-ny-'+TY+'-'+k,'1');}catch(err){}cancelAnimationFrame(nyRaf);nyRaf=0;if(d.parentNode)d.parentNode.removeChild(d);}
+  d.addEventListener('click',function(ev){var t=ev.target;if(t.closest('.nyb')){close();return;}var b=t.closest('.nytg b');if(b)fill(b.dataset.l);});
+  /* fireworks and confetti */
+  var cv=d.querySelector('canvas'),W=window.innerWidth,H=window.innerHeight,dpr=Math.min(window.devicePixelRatio||1,2);
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  cv.width=W*dpr;cv.height=H*dpr;var g=cv.getContext('2d');g.scale(dpr,dpr);
+  var cols=k==='emp'?['#FFD24D','#FF5C8A','#5CE1E6','#B79BFF']:['#FFD66B','#7CF29B','#5CE1E6','#FF9F5A'],P=[],C=[],t0=performance.now(),si=0,n=0;
+  function burst(x,y,c){for(var i=0;i<46;i++){var a=Math.PI*2*i/46+Math.random()*.1,v=2.2+Math.random()*2.6;P.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c:c});}}
+  for(var i=0;i<70;i++)C.push({x:Math.random()*W,y:-Math.random()*H,r:Math.random()*6.3,s:1.2+Math.random()*2,w:Math.random()*2-1,c:cols[i%4],d:Math.random()*2.6});
+  function fr(){
+    var t=(performance.now()-t0)/1000;g.clearRect(0,0,W,H);
+    if(t>.3&&t<60&&(t-n>.65)){n=t;burst(W*(.15+Math.random()*.7),H*(.12+Math.random()*.4),cols[si++%4]);}
+    P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vx*=.972;p.vy=p.vy*.972+.045;p.l-=.011;if(p.l>0){g.globalAlpha=Math.max(p.l,0);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,2.4*p.l+.6,0,7);g.fill();}});
+    P=P.filter(function(p){return p.l>0;});
+    C.forEach(function(c){if(t<c.d)return;c.y+=c.s;c.x+=Math.sin(c.y/30)*.8+c.w*.3;c.r+=.08;if(c.y>H+10)c.y=-10;g.save();g.globalAlpha=.9;g.translate(c.x,c.y);g.rotate(c.r);g.fillStyle=c.c;g.fillRect(-3,-6,6,12);g.restore();});
+    nyRaf=requestAnimationFrame(fr);
+  }
+  fr();
+}
+function nyCheck(){var k=nyDue();if(k)nyShow(k);}
 var liveSig=null;
 /* every 20 s: new day check, and the Active / On Leave tiles change at the exact minute (for example 1 hour after the shift start) without reopening the app */
 function liveTick(){
@@ -2645,6 +2707,7 @@ function render(){
   root.innerHTML=html;applyLang();
   var jc1=root.querySelector('.jchs');if(jc1&&S.jsl)jc1.scrollLeft=S.jsl;
   if(S.screen==='emp')warmLoc();
+  nyCheck();
   stopScan();if(S.screen==='scan')startScan();
   document.documentElement.style.setProperty('--topfill',S.cam?'var(--cam)':(html.indexOf('class="band abn"')>-1?'var(--bnr-top,var(--band))':(html.indexOf('class="band"')>-1?'var(--band)':'var(--frame)')));
   save();
